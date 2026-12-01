@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#11111b">
+  <title>DreamGirl AI</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root{--bg:#101018;--panel:#1a1a27;--panel2:#222234;--text:#f7f4ff;--muted:#a6a2b8;--pink:#ff78b7;--violet:#9b83ff;--line:#ffffff13}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse at 85% -10%,#57315c55,transparent 42%),var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    button,input,textarea,select{font:inherit}
+    button{cursor:pointer}
+    .app{max-width:560px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(88px + env(safe-area-inset-bottom))}
+    .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+    .brand{display:flex;align-items:center;gap:11px}
+    .logo{width:42px;height:42px;border-radius:15px;background:linear-gradient(135deg,var(--pink),var(--violet));display:grid;place-items:center;font-size:22px;box-shadow:0 7px 25px #bb69ff40}
+    h1{font-size:19px;margin:0;letter-spacing:.2px}
+    .sub{font-size:12px;color:var(--muted)}
+    .pill{border:1px solid var(--line);border-radius:99px;padding:7px 10px;color:#d9cfff;font-size:11px;background:#ffffff08}
+    .hero{padding:21px;border-radius:25px;background:linear-gradient(120deg,#30203b,#24213b 65%,#29233d);border:1px solid #ffffff15;position:relative;overflow:hidden;margin-bottom:22px}
+    .hero:after{content:"✦";position:absolute;right:17px;top:8px;font-size:90px;color:#ffffff0b}
+    .eyebrow{font-size:11px;color:#f6b8dc;text-transform:uppercase;letter-spacing:1.6px}
+    .hero h2{font-size:25px;line-height:1.15;margin:9px 0}
+    .hero p{color:#c8c0d8;margin:0 0 16px;max-width:290px;font-size:13px}
+    .primary{border:0;border-radius:14px;padding:12px 16px;color:#24172b;font-weight:750;background:linear-gradient(100deg,#ff9acb,#bba5ff);box-shadow:0 8px 24px #b57aff26}
+    .section-head{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 12px}
+    .section-head h3{margin:0;font-size:16px}
+    .link{border:0;background:none;color:#d3a9ff;font-size:12px;padding:5px}
+    .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .char{background:var(--panel);border:1px solid var(--line);border-radius:19px;overflow:hidden}
+    .portrait{height:142px;display:grid;place-items:center;font-size:50px;background:linear-gradient(145deg,#58364f,#302c54);position:relative}
+    .portrait.alt{background:linear-gradient(145deg,#34506a,#48345d)}
+    .portrait.third{background:linear-gradient(145deg,#6a4438,#46345e)}
+    .portrait span{filter:drop-shadow(0 8px 15px #0007)}
+    .char-info{padding:12px}
+    .char-info b{display:block;font-size:14px}
+    .char-info small{color:var(--muted);font-size:11px}
+    .tag{display:inline-block;margin-top:8px;padding:4px 8px;border-radius:99px;background:#ffffff0d;color:#d8c8f5;font-size:10px}
+    .open-chat{width:100%;margin-top:10px;padding:9px;border-radius:11px;border:1px solid #ffffff1a;background:#ffffff09;color:#fff;font-size:12px}
+    .feature-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .feature{background:var(--panel);border:1px solid var(--line);padding:13px;border-radius:15px}
+    .feature .ico{font-size:20px;margin-bottom:5px}
+    .feature b{display:block;font-size:12px}
+    .feature small{color:var(--muted);font-size:10px}
+    .bottom{position:fixed;bottom:0;left:0;right:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#11111beF;backdrop-filter:blur(18px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}
+    .nav{width:min(560px,100%);display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+    .nav button{background:none;border:0;color:#918da4;border-radius:12px;padding:8px 2px;font-size:10px}
+    .nav button span{display:block;font-size:18px;margin-bottom:3px}
+    .nav button.active{background:#ffffff0d;color:#f2c1e0}
+    .page{display:none}.page.active{display:block}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+    .field{display:block;width:100%;background:#11111b;border:1px solid #ffffff1c;color:white;border-radius:12px;padding:12px;margin:7px 0 13px;outline:none}
+    label{font-size:12px;color:#c9c3d8}
+    .secondary{border:1px solid #ffffff20;background:#ffffff0a;color:#eee;border-radius:12px;padding:11px 14px}
+    .chatbox{height:48vh;min-height:280px;max-height:480px;overflow:auto;background:#151520;border:1px solid var(--line);border-radius:18px;padding:13px;display:flex;flex-direction:column;gap:10px}
+    .bubble{max-width:86%;padding:10px 12px;border-radius:15px;background:#29283b;color:#f5efff;font-size:13px}
+    .bubble.me{align-self:flex-end;background:#62477b}
+    .composer{display:flex;gap:8px;margin-top:10px}
+    .composer input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px;color:white}
+    .composer button{border:0;border-radius:13px;padding:0 16px;background:linear-gradient(100deg,#ff9acb,#bba5ff);font-weight:700}
+    .notice{font-size:11px;color:var(--muted);line-height:1.5}
+    .empty{color:var(--muted);text-align:center;padding:35px 12px}
+    @media(min-width:480px){.portrait{height:170px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><div class="logo">✦</div><div><h1>DreamGirl AI</h1><div class="sub">Твой мир виртуальных персонажей</div></div></div>
+    <div class="pill">BETA · DEMO</div>
+  </header>
+
+  <main>
+    <section id="home" class="page active">
+      <div class="hero">
+        <div class="eyebrow">ТВОЯ ИСТОРИЯ НАЧИНАЕТСЯ ЗДЕСЬ</div>
+        <h2>Знакомься.<br>Общайся. Создавай.</h2>
+        <p>Выбери персонажа или создай собственного — с уникальным характером и историей.</p>
+        <button class="primary" onclick="showPage('create')">＋ Создать персонажа</button>
+      </div>
+      <div class="section-head"><h3>Популярные персонажи</h3><button class="link" onclick="showPage('characters')">Все →</button></div>
+      <div class="cards" id="homeCards"></div>
+      <div class="section-head"><h3>Возможности</h3></div>
+      <div class="feature-list">
+        <div class="feature"><div class="ico">🧠</div><b>Персональная память</b><small>Помнит важные детали</small></div>
+        <div class="feature"><div class="ico">🎭</div><b>Разные характеры</b><small>Настрой персонажа</small></div>
+        <div class="feature"><div class="ico">🎨</div><b>Образы</b><small>Галерея и генерация позже</small></div>
+        <div class="feature"><div class="ico">🎙️</div><b>Голос</b><small>Голосовые функции позже</small></div>
+      </div>
+    </section>
+
+    <section id="characters" class="page">
+      <div class="section-head"><h3>Мои персонажи</h3><button class="link" onclick="showPage('create')">＋ Создать</button></div>
+      <div class="cards" id="allCards"></div>
+      <p class="notice">Сейчас это демонстрационные карточки. Подключение настоящей нейросети и сохранение персонажей добавим на следующих этапах.</p>
+    </section>
+
+    <section id="create" class="page">
+      <div class="section-head"><h3>Создать персонажа</h3></div>
+      <div class="panel">
+        <label for="cname">Имя персонажа</label><input id="cname" class="field" maxlength="24" placeholder="Например, Алиса">
+        <label for="look">Внешность</label><input id="look" class="field" maxlength="100" placeholder="Например, каштановые волосы, карие глаза">
+        <label for="personality">Характер</label>
+        <select id="personality" class="field"><option>Добрая и заботливая</option><option>Весёлая и энергичная</option><option>Спокойная и умная</option><option>Ироничная и дерзкая</option><option>Застенчивая и романтичная</option></select>
+        <label for="bio">Краткая история</label><textarea id="bio" class="field" rows="3" maxlength="240" placeholder="Кем она является? Что ей нравится?"></textarea>
+        <button class="primary" style="width:100%" onclick="createCharacter()">Сохранить персонажа</button>
+        <p class="notice">В этой версии персонаж сохраняется только в памяти открытой страницы. Постоянное облачное хранение подключим позже.</p>
+      </div>
+    </section>
+
+    <section id="chat" class="page">
+      <div class="section-head"><h3 id="chatTitle">Диалог</h3><button class="link" onclick="showPage('characters')">Сменить</button></div>
+      <div class="chatbox" id="chatbox"><div class="bubble">Привет! Я демонстрационный персонаж DreamGirl AI. На следующем этапе подключим настоящую нейросеть.</div></div>
+      <div class="composer"><input id="message" placeholder="Напиши сообщение..." maxlength="500"><button onclick="sendDemo()">➤</button></div>
+      <p class="notice">Демо-режим: ответы пока заранее заданные, сообщения не отправляются внешнему сервису.</p>
+    </section>
+
+    <section id="profile" class="page">
+      <div class="section-head"><h3>Настройки</h3></div>
+      <div class="panel">
+        <b>DreamGirl AI · Beta</b>
+        <p class="notice">Это первая оболочка Mini App. Пока нет аккаунтов, серверной памяти, реальной AI-модели, генерации изображений или голосового движка.</p>
+        <button class="secondary" onclick="alert('Настройки памяти появятся после подключения сервера.')">Настройки памяти</button>
+      </div>
+      <div class="panel"><b>Конфиденциальность</b><p class="notice">Не вводи в демо-версию пароли, платёжные данные и личную информацию. Пока данные не синхронизируются между устройствами.</p></div>
+    </section>
+  </main>
+</div>
+
+<nav class="bottom"><div class="nav">
+  <button class="active" data-page="home" onclick="showPage('home')"><span>⌂</span>Главная</button>
+  <button data-page="characters" onclick="showPage('characters')"><span>♡</span>Персонажи</button>
+  <button data-page="create" onclick="showPage('create')"><span>✚</span>Создать</button>
+  <button data-page="profile" onclick="showPage('profile')"><span>⚙</span>Настройки</button>
+</div></nav>
+
+<script>
+  const tg = window.Telegram?.WebApp;
+  if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#101018'); tg.setBackgroundColor('#101018'); } catch(e) {} }
+
+  let characters = [
+    {name:'Алиса',look:'Тёплая, открытая и любознательная',personality:'Добрая и заботливая',emoji:'🌷',color:''},
+    {name:'Мия',look:'Энергичная и любит приключения',personality:'Весёлая и энергичная',emoji:'🌙',color:'alt'},
+    {name:'Ева',look:'Спокойная, с тонким чувством юмора',personality:'Ироничная и дерзкая',emoji:'✨',color:'third'}
+  ];
+  let activeCharacter = characters[0];
+
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function card(c,i){return `<article class="char"><div class="portrait ${c.color||''}"><span>${c.emoji||'💫'}</span></div><div class="char-info"><b>${escapeHtml(c.name)}</b><small>${escapeHtml(c.look||c.personality)}</small><div class="tag">${escapeHtml(c.personality)}</div><button class="open-chat" onclick="openChat(${i})">Открыть диалог</button></div></article>`;}
+  function renderCards(){document.getElementById('homeCards').innerHTML=characters.slice(0,2).map((c,i)=>card(c,i)).join('');document.getElementById('allCards').innerHTML=characters.map((c,i)=>card(c,i)).join('');}
+  function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(tg)tg.HapticFeedback?.selectionChanged();}
+  function createCharacter(){
+    const name=document.getElementById('cname').value.trim(),look=document.getElementById('look').value.trim(),personality=document.getElementById('personality').value,bio=document.getElementById('bio').value.trim();
+    if(!name){alert('Введи имя персонажа.');return;}
+    characters.push({name,look:look||bio||personality,personality,emoji:'💫',color:'alt'});
+    renderCards();document.getElementById('cname').value='';document.getElementById('look').value='';document.getElementById('bio').value='';
+    showPage('characters');if(tg)tg.HapticFeedback?.notificationOccurred('success');
+  }
+  function openChat(i){activeCharacter=characters[i];document.getElementById('chatTitle').textContent=activeCharacter.name;document.getElementById('chatbox').innerHTML=`<div class="bubble">Привет! Я ${escapeHtml(activeCharacter.name)}. Это пока демо-диалог — скоро у меня появится настоящий AI-характер и память.</div>`;showPage('chat');}
+  function sendDemo(){
+    const input=document.getElementById('message'),v=input.value.trim();if(!v)return;
+    const box=document.getElementById('chatbox');box.insertAdjacentHTML('beforeend',`<div class="bubble me">${escapeHtml(v)}</div><div class="bubble">Я пока работаю в демо-режиме. На следующем этапе подключим нейросеть, чтобы я могла отвечать на твои сообщения.</div>`);input.value='';box.scrollTop=box.scrollHeight;
+  }
+  document.getElementById('message').addEventListener('keydown',e=>{if(e.key==='Enter')sendDemo();});
+  renderCards();
+</script>
+</body>
+</html>
